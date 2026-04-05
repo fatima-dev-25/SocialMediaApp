@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feed — NexusNet</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script defer src="/js/main.js"></script>
+  <script defer src="/js/auth.js"></script>
+  <script defer src="/js/feed.js"></script>
+  <style>
+    /* ── Navbar ── */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.2rem 2rem;
+  background: var(--glass);
+  border-bottom: 1px solid var(--glass-border);
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 100;
+  box-sizing: border-box;
+}
+.navbar-logo { font-size: 1.7rem; font-weight: 700; color: var(--neon-purple); }
+.navbar-center { flex: 1; display: flex; justify-content: center; }
+.navbar-search {
+  width: 320px;
+  max-width: 100%;
+  background: var(--bg-secondary);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  color: var(--text-primary);
+}
+.navbar-user { display: flex; align-items: center; gap: 0.7rem; position: relative; }
+.navbar-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--neon-blue);
+  border: 2px solid var(--glass-border);
+  display: inline-block;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  object-fit: cover;
+  overflow: hidden;
+}
+
+/* ── Dropdown ── */
+.dropdown {
+  position: absolute;
+  right: 0;
+  top: 48px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  min-width: 160px;
+  box-shadow: 0 0 16px 2px var(--neon-purple);
+  display: none;
+  z-index: 200;
+}
+.dropdown.show { display: block; }
+.dropdown a { display: block; padding: 0.8rem 1.2rem; color: var(--text-primary); text-decoration: none; }
+.dropdown a:hover { background: var(--glass-border); }
+
+/* ── Sidebar ── */
+.sidebar {
+  width: 220px;
+  background: var(--glass);
+  border-right: 1px solid var(--glass-border);
+  padding: 2rem 1rem;
+  min-height: 100vh;
+  position: fixed;
+  top: 70px;           /* ← sits below the fixed navbar */
+  left: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  box-sizing: border-box;
+}
+.sidebar-user { display: flex; flex-direction: column; align-items: center; gap: 0.7rem; }
+.sidebar-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--neon-purple);
+  border: 2px solid var(--glass-border);
+  display: inline-block;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  object-fit: cover;
+  overflow: hidden;
+}
+.sidebar-nav { display: flex; flex-direction: column; gap: 1.2rem; margin-top: 1rem; }
+.sidebar-nav a { color: var(--text-secondary); text-decoration: none; font-size: 1.05rem; }
+.sidebar-nav a:hover { color: var(--neon-purple); }
+
+/* ── Right bar ── */
+.rightbar {
+  width: 220px;
+  background: var(--glass);
+  border-left: 1px solid var(--glass-border);
+  padding: 2rem 1rem;
+  min-height: 100vh;
+  position: fixed;
+  top: 70px;           /* ← sits below the fixed navbar */
+  right: 0;
+  z-index: 50;
+  box-sizing: border-box;
+}
+.security-panel { margin-top: 1rem; }
+
+/* ── Main content ── */
+.main-content {
+  margin-left: 240px;
+  margin-right: 240px;
+  padding: 2rem;
+  padding-top: 90px;   /* ← clears the fixed navbar (70px height + 20px gap) */
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+/* ── Post composer & cards ── */
+.post-composer { margin-bottom: 2.5rem; }
+.post-card { margin-bottom: 2rem; }
+.post-header { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.5rem; }
+.post-username { font-weight: 600; color: var(--neon-purple); }
+.post-time { color: var(--text-secondary); font-size: 0.95rem; margin-left: auto; }
+.post-actions { margin-top: 0.7rem; }
+.comments-section { margin-top: 1.2rem; }
+.comment { display: flex; align-items: center; gap: 0.7rem; margin-bottom: 0.7rem; }
+.comment-content { color: var(--text-primary); background: var(--glass); border-radius: 8px; padding: 0.5rem 1rem; }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .sidebar, .rightbar { display: none; }
+  .main-content { margin: 0; padding: 1rem; padding-top: 80px; }
+}
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <div class="navbar-logo">NexusNet</div>
+    <div class="navbar-center">
+      <input class="navbar-search" placeholder="Search (UI only)">
+    </div>
+    <div class="navbar-user" id="navbar-user">
+      <span class="navbar-avatar" id="navbar-avatar"></span>
+      <span id="navbar-username"></span>
+      <span style="cursor:pointer;" onclick="toggleDropdown()">▼</span>
+      <div class="dropdown" id="user-dropdown">
+        <a href="profile.html">Profile</a>
+        <a href="change-password.html">Change Password</a>
+        <a href="#" onclick="handleLogout()">Logout</a>
+      </div>
+    </div>
+  </div>
+  <div class="sidebar">
+    <div class="sidebar-user">
+      <form id="profile-photo-form" enctype="multipart/form-data" style="display:flex;flex-direction:column;align-items:center;gap:0.5rem;">
+        <label for="profile-photo-input" class="avatar-upload-label" style="cursor:pointer;position:relative;display:inline-block;">
+          <span class="sidebar-avatar" id="sidebar-avatar"></span>
+          <img src="/img/photo-icon.svg" alt="Upload" class="photo-icon-overlay" style="position:absolute;bottom:2px;right:2px;width:22px;height:22px;background:#fff;border-radius:50%;padding:2px;box-shadow:0 0 4px #0002;" />
+          <input type="file" id="profile-photo-input" accept="image/*" style="display:none;">
+        </label>
+        <button type="submit" class="neon-btn small" style="margin-top:0.5rem;">Upload Photo</button>
+      </form>
+      <span id="sidebar-username"></span>
+      <span id="sidebar-bio" style="color:var(--text-secondary);font-size:0.98rem;"></span>
+    </div>
+    <div class="sidebar-nav">
+      <a href="feed.html">Home</a>
+      <a href="profile.html">Profile</a>
+      <a href="change-password.html">Settings</a>
+    </div>
+  </div>
+  <div class="main-content">
+    <form class="glass-card post-composer" id="post-form" enctype="multipart/form-data" onsubmit="createPost(event)">
+      <textarea id="post-content" rows="3" placeholder="What's on your mind?" required></textarea>
+      <input type="file" id="post-image" accept="image/*" style="margin-bottom:1rem;">
+      <button class="neon-btn" type="submit">Post</button>
+    </form>
+    <div id="feed-list"></div>
+  </div>
+  
+  <script>
+    // User info for navbar/sidebar now handled in feed.js
+    // Dropdown
+    function toggleDropdown() {
+      document.getElementById('user-dropdown').classList.toggle('show');
+    }
+    document.body.addEventListener('click', e => {
+      if (!e.target.closest('#navbar-user')) {
+        document.getElementById('user-dropdown').classList.remove('show');
+      }
+    });
+  </script>
+</body>
+</html>

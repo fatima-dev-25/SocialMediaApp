@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profile — NexusNet</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script defer src="/js/main.js"></script>
+  <script defer src="/js/auth.js"></script>
+  <script defer src="/js/feed.js"></script>
+  <style>
+    .profile-header { display: flex; align-items: center; gap: 2rem; margin-bottom: 2rem; }
+    .profile-avatar { width: 100px; height: 100px; border-radius: 50%; background: var(--neon-purple); border: 3px solid var(--glass-border); }
+    .profile-info { flex: 1; }
+    .profile-username { font-size: 2rem; font-weight: 700; color: var(--neon-purple); }
+    .profile-email { color: var(--text-secondary); margin-bottom: 0.7rem; }
+    .profile-bio { margin-top: 1rem; color: var(--text-primary); background: var(--glass); border-radius: 8px; padding: 0.7rem 1.2rem; min-height: 48px; }
+    .bio-edit-btn { margin-left: 1rem; color: var(--neon-blue); cursor: pointer; }
+    .stats-row { display: flex; gap: 2.5rem; margin-bottom: 2rem; }
+    .stat { font-size: 1.1rem; color: var(--text-secondary); }
+    .profile-posts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem; }
+    .edit-profile-section { margin-top: 2.5rem; }
+  </style>
+</head>
+<body onload="checkAuth()">
+  <div class="page-container">
+    <div class="glass-card fade-in" style="max-width:900px;margin:2.5rem auto;">
+      <div class="profile-header">
+        <span class="profile-avatar" id="profile-avatar"></span>
+        <div class="profile-info">
+          <div class="profile-username" id="profile-username"></div>
+          <div class="profile-email" id="profile-email"></div>
+          <div class="profile-bio" id="profile-bio"></div>
+          <button class="neon-btn small" id="edit-bio-btn" onclick="editBio()">Edit Bio</button>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat">Posts: <span id="stat-posts"></span></div>
+        <div class="stat">Comments: <span id="stat-comments"></span></div>
+        <div class="stat">Member since: <span id="stat-since"></span></div>
+      </div>
+      <div class="profile-posts-grid" id="profile-posts"></div>
+      <div class="edit-profile-section"></div>
+    </div>
+  </div>
+  <script>
+    async function loadProfile() {
+      const res = await fetch('/api/user/profile', { credentials: 'include' });
+      if (res.status !== 200) return;
+      const user = await res.json();
+      if (user.profile_photo) {
+        document.getElementById('profile-avatar').style.background = '';
+        document.getElementById('profile-avatar').style.backgroundImage = `url('${user.profile_photo}')`;
+        document.getElementById('profile-avatar').style.backgroundSize = 'cover';
+      } else {
+        document.getElementById('profile-avatar').style.background = user.avatar_color;
+        document.getElementById('profile-avatar').style.backgroundImage = '';
+      }
+      document.getElementById('profile-username').innerText = user.username;
+      document.getElementById('profile-email').innerText = user.email;
+      document.getElementById('profile-bio').innerText = user.bio || '';
+      document.getElementById('stat-posts').innerText = user.posts;
+      document.getElementById('stat-comments').innerText = user.comments;
+      document.getElementById('stat-since').innerText = new Date(user.created_at).toLocaleDateString();
+      loadUserPosts(user.id);
+    }
+    async function loadUserPosts(userId) {
+      const res = await fetch('/api/posts', { credentials: 'include' });
+      if (res.status !== 200) return;
+      const posts = await res.json();
+      const grid = document.getElementById('profile-posts');
+      grid.innerHTML = posts.filter(p => p.user_id === userId).map(post => {
+        let imageHtml = '';
+        if (post.image_url) {
+          imageHtml = `<img src="${post.image_url}" alt="Post Image" style="max-width:100%;margin:0.7rem 0;border-radius:8px;">`;
+        }
+        return `
+        <div class='glass-card post-card'>
+          <div class='post-header'>
+            <span class='avatar' style='background:${post.avatar_color}'></span>
+            <span class='post-username'>${post.username}</span>
+            <span class='post-time'>${formatTime(post.created_at)}</span>
+          </div>
+          <div class='post-content'>${post.content}</div>
+          ${imageHtml}
+        </div>
+        `;
+      }).join('');
+    }
+    async function editBio() {
+      const bioDiv = document.getElementById('profile-bio');
+      const oldBio = bioDiv.innerText;
+      bioDiv.innerHTML = `<textarea id='bio-edit-area' rows='3' style='width:100%'>${oldBio}</textarea><button class='neon-btn small' onclick='saveBio()'>Save</button>`;
+    }
+    async function saveBio() {
+      const newBio = document.getElementById('bio-edit-area').value;
+      const res = await fetch('/api/user/update-bio', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ bio: newBio })
+      });
+      if (res.status === 200) {
+        showToast('Bio updated!', 'success');
+        loadProfile();
+      } else {
+        showToast('Failed to update bio', 'error');
+      }
+    }
+    loadProfile();
+  </script>
+</body>
+</html>

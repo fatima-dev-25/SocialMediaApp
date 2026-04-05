@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusNet — Social Media Security Demo</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script defer src="/js/main.js"></script>
+  <style>
+    .hero-title { font-size: 2.8rem; font-weight: 700; letter-spacing: 2px; text-align: center; margin-bottom: 1rem; }
+    .hero-tagline { font-size: 1.3rem; color: var(--text-secondary); text-align: center; margin-bottom: 2.5rem; }
+    .cta-btns { display: flex; gap: 1.5rem; justify-content: center; }
+    .blur-blob1 { top: 10%; left: 5%; width: 220px; height: 220px; background: var(--neon-purple); }
+    .blur-blob2 { bottom: 8%; right: 8%; width: 180px; height: 180px; background: var(--neon-pink); }
+    .blur-blob3 { top: 60%; left: 60%; width: 120px; height: 120px; background: var(--neon-blue); }
+    .page-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: popIn 0.9s cubic-bezier(.23,1.02,.57,1.01);
+    }
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.7) translateY(40px);
+      }
+      60% {
+        opacity: 1;
+        transform: scale(1.05) translateY(-8px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .glass-card.hero {
+      max-width: 420px;
+      width: 100%;
+      margin: 0;
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 8px 40px 0 rgba(139,92,246,0.18);
+      animation: popIn 0.9s cubic-bezier(.23,1.02,.57,1.01);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="blur-blob blur-blob1"></div>
+  <div class="blur-blob blur-blob2"></div>
+  <div class="blur-blob blur-blob3"></div>
+  <div class="page-container">
+    <div class="glass-card hero fade-in">
+      <div class="hero-title">NexusNet</div>
+      <div class="hero-tagline">Connect. Share. Explore.</div>
+      <div class="cta-btns">
+        <a href="/pages/register.html" class="neon-btn">Get Started</a>
+        <a href="/pages/login.html" class="neon-btn" >Sign In</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

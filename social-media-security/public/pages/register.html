@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register — NexusNet</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script defer src="/js/main.js"></script>
+  <script defer src="/js/auth.js"></script>
+  <style>
+    .register-logo { font-size: 2rem; font-weight: 700; text-align: center; margin-bottom: 1.5rem; letter-spacing: 1px; }
+    .register-card { max-width: 420px; margin: 0 auto; margin-top: 8vh; }
+    .strength-label { font-size: 0.95rem; margin-bottom: 0.5rem; }
+  </style>
+</head>
+<body>
+  <div class="page-container">
+    <form class="glass-card register-card fade-in" onsubmit="handleRegister(event)">
+      <div class="register-logo">NexusNet</div>
+      <label>Username</label>
+      <input id="register-username" type="text" required autocomplete="username">
+      <label>Email</label>
+      <input id="register-email" type="email" required autocomplete="email">
+      <label>Password</label>
+      <input id="register-password" type="password" required autocomplete="new-password" oninput="updateStrength()">
+      <div class="password-strength" id="pw-strength"></div>
+      <div class="strength-label" id="strength-label"></div>
+      <label>Confirm Password</label>
+      <input id="register-confirm" type="password" required autocomplete="new-password">
+      <button id="register-btn" class="neon-btn" type="submit">Register</button>
+      <div style="margin-top:0.7rem;text-align:center;">
+        <a href="login.html" style="color:var(--neon-purple);">Back to Login</a>
+      </div>
+    </form>
+  </div>
+  <script>
+    function updateStrength() {
+      const pw = document.getElementById('register-password').value;
+      const bar = document.getElementById('pw-strength');
+      const label = document.getElementById('strength-label');
+      const strength = passwordStrength(pw);
+      bar.className = 'password-strength ' + strength;
+      label.innerText = strength.charAt(0).toUpperCase() + strength.slice(1);
+    }
+  </script>
+</body>
+</html>

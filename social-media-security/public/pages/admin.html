@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — NexusNet</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script defer src="/js/main.js"></script>
+  <style>
+    .admin-card { max-width: 1100px; margin: 2.5rem auto; }
+    .admin-title { font-size: 2rem; font-weight: 700; color: var(--neon-purple); margin-bottom: 2rem; text-align: center; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 2.5rem; }
+    th, td { padding: 0.8rem 1.2rem; border-bottom: 1px solid var(--glass-border); text-align: left; }
+    th { color: var(--neon-purple); font-weight: 600; background: var(--glass); }
+    tr:hover { background: var(--glass); }
+    .log-success { color: var(--success); }
+    .log-failed { color: var(--danger); }
+  </style>
+</head>
+<body>
+  <div class="page-container">
+    <div class="glass-card admin-card fade-in">
+      <div class="admin-title">Admin Panel</div>
+      <div style="font-weight:600;margin-bottom:0.7rem;">All Users</div>
+      <table id="users-table">
+        <thead>
+          <tr><th>ID</th><th>Username</th><th>Email</th><th>Login Attempts</th><th>Created At</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <div style="font-weight:600;margin-bottom:0.7rem;">Recent Login Logs</div>
+      <table id="logs-table">
+        <thead>
+          <tr><th>Username</th><th>IP Address</th><th>Status</th><th>Time</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    async function loadAdminData() {
+      const res = await fetch('/api/user/admin-data', { credentials: 'include' });
+      if (res.status !== 200) return;
+      const data = await res.json();
+      const usersTbody = document.querySelector('#users-table tbody');
+      usersTbody.innerHTML = data.users.map(u => `
+        <tr><td>${u.id}</td><td>${u.username}</td><td>${u.email}</td><td>${u.login_attempts}</td><td>${new Date(u.created_at).toLocaleString()}</td></tr>
+      `).join('');
+      const logsTbody = document.querySelector('#logs-table tbody');
+      logsTbody.innerHTML = data.logs.map(l => `
+        <tr><td>${l.username_attempted}</td><td>${l.ip_address}</td><td class="log-${l.status}">${l.status}</td><td>${new Date(l.attempted_at).toLocaleString()}</td></tr>
+      `).join('');
+    }
+    loadAdminData();
+  </script>
+</body>
+</html>
